@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lista de Convidados — Gala</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --panel:#111827; /* gray-900 */
+      --muted:#1f2937; /* gray-800 */
+      --text:#e5e7eb; /* gray-200 */
+      --subtext:#9ca3af; /* gray-400 */
+      --accent:#22c55e; /* green-500 */
+      --accent-2:#38bdf8; /* sky-400 */
+      --warn:#ef4444; /* red-500 */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: linear-gradient(120deg, #0b1025, #0f172a 40%, #111827);
+      color:var(--text);
+    }
+    .container{
+      max-width:1100px;
+      margin:24px auto;
+      padding:0 16px;
+    }
+    .card{
+      background: rgba(17,24,39,0.9);
+      border:1px solid #1f2937;
+      border-radius:16px;
+      padding:16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.3);
+      backdrop-filter: blur(6px);
+    }
+    .row{display:flex; gap:12px; flex-wrap:wrap}
+    .col{flex:1 1 180px; min-width:180px}
+    label{display:block; font-size:12px; color:var(--subtext); margin-bottom:6px}
+    input,select,textarea{
+      width:100%; border:1px solid #334155; background:#0b1222;
+      color:var(--text); border-radius:12px; padding:12px; outline:none;
+    }
+    input::placeholder, textarea::placeholder{color:#6b7280}
+    textarea{min-height:42px; resize:vertical}
+    h1{margin:0 0 10px; font-size:26px; letter-spacing:.3px}
+    .subtitle{margin:0 0 16px; color:var(--subtext); font-size:14px}
+    .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+    button{
+      border:none; border-radius:12px; padding:10px 14px; cursor:pointer; font-weight:600;
+      background:var(--muted); color:var(--text); transition:.2s transform, .2s opacity, .2s background;
+    }
+    button.primary{background:var(--accent); color:#04120a}
+    button.secondary{background:#0b1222; border:1px solid #334155}
+    button.warn{background:var(--warn); color:#280909}
+    button:hover{transform: translateY(-1px)}
+    .toolbar{display:flex; gap:8px; flex-wrap:wrap}
+    .toolbar input{max-width:260px}
+    table{width:100%; border-collapse:collapse; margin-top:8px; font-size:14px}
+    th,td{border-bottom:1px solid #1f2937; padding:10px 8px; vertical-align:middle}
+    th{font-size:12px; text-transform:uppercase; color:#9ca3af; letter-spacing:.6px; text-align:left}
+    tr:hover td{background:#0b1222}
+    .tag{display:inline-block; padding:4px 8px; border-radius:999px; font-size:12px; border:1px solid #334155; background:#0b1222}
+    .tag.confirmado{border-color:#14532d; background:#052e1a; color:#86efac}
+    .tag.pendente{border-color:#4b5563; background:#0b1222; color:#cbd5e1}
+    .tag.recusado{border-color:#7f1d1d; background:#2a0b0b; color:#fecaca}
+    .footer{margin:18px 0 0; color:#94a3b8; font-size:12px; text-align:center}
+    .grid{display:grid; gap:8px}
+    @media (min-width:800px){
+      .grid-2{grid-template-columns:1fr 1fr}
+      .grid-3{grid-template-columns:repeat(3,1fr)}
+    }
+    .pill{
+      border:1px solid #334155; border-radius:999px; padding:10px 12px; display:flex; gap:8px; align-items:center;
+      background:#0b1222;
+    }
+    .count{font-weight:700}
+    .header{
+      display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .header input{
+      max-width: 420px;
+    }
+    .link{
+      color:var(--accent-2); text-decoration:none; border-bottom:1px dashed var(--accent-2)
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 id="title">Lista de Convidados — Gala</h1>
+        <p class="subtitle">Adicionar, gerir, filtrar e exportar a sua lista. Os dados ficam guardados no seu navegador (offline).</p>
+      </div>
+      <div>
+        <input id="eventName" placeholder="Nome do evento (ex.: Gala So Good 2025)"/>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="col">
+          <label>Nome completo</label>
+          <input id="name" placeholder="Ex.: Maria António" autofocus />
+        </div>
+        <div class="col">
+          <label>Telefone</label>
+          <input id="phone" placeholder="+244 ..." />
+        </div>
+        <div class="col">
+          <label>Email</label>
+          <input id="email" type="email" placeholder="exemplo@dominio.com" />
+        </div>
+        <div class="col">
+          <label>Nº de acompanhantes</label>
+          <input id="guests" type="number" min="0" value="0" />
+        </div>
+        <div class="col">
+          <label>Categoria</label>
+          <select id="category">
+            <option value="Convidado">Convidado</option>
+            <option value="VIP">VIP</option>
+            <option value="Staff">Staff</option>
+            <option value="Imprensa">Imprensa</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Estado (RSVP)</label>
+          <select id="status">
+            <option value="Pendente">Pendente</option>
+            <option value="Confirmado">Confirmado</option>
+            <option value="Recusado">Recusado</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="col" style="flex:1 1 100%">
+          <label>Observações</label>
+          <textarea id="notes" placeholder="Detalhes importantes (mesa, restrições, etc.)"></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="addBtn">Adicionar à lista</button>
+        <button class="secondary" id="clearFormBtn">Limpar formulário</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:16px">
+      <div class="col card">
+        <div class="toolbar">
+          <input id="search" placeholder="Pesquisar por nome, telefone, email..." />
+          <select id="filterCategory">
+            <option value="">Todas categorias</option>
+            <option value="Convidado">Convidado</option>
+            <option value="VIP">VIP</option>
+            <option value="Staff">Staff</option>
+            <option value="Imprensa">Imprensa</option>
+          </select>
+          <select id="filterStatus">
+            <option value="">Todos estados</option>
+            <option value="Pendente">Pendente</option>
+            <option value="Confirmado">Confirmado</option>
+            <option value="Recusado">Recusado</option>
+          </select>
+          <button id="exportBtn">Exportar CSV</button>
+          <label class="pill" title="Importar CSV (mesmo formato de exportação)">
+            <input id="importInput" type="file" accept=".csv" style="display:none" />
+            <span>Importar CSV</span>
+          </label>
+          <button id="printBtn">Imprimir / PDF</button>
+          <button class="warn" id="clearAllBtn">Apagar tudo</button>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:12px">
+          <div class="pill">Total: <span class="count" id="totalCount" style="margin-left:6px">0</span></div>
+          <div class="pill">Confirmados: <span class="count" id="confirmedCount" style="margin-left:6px">0</span></div>
+          <div class="pill">Acompanhantes totais: <span class="count" id="guestsSum" style="margin-left:6px">0</span></div>
+        </div>
+
+        <table id="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nome</th>
+              <th>Contacto</th>
+              <th>Categoria</th>
+              <th>RSVP</th>
+              <th>Acompanh.</th>
+              <th>Notas</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="footer">Dica: clique em "Exportar CSV" para partilhar com a equipa. Os dados ficam salvos automaticamente no seu navegador.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+    const storageKey = "galaGuestList_v1";
+    let entries = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    let editIndex = null;
+
+    function save(){ localStorage.setItem(storageKey, JSON.stringify(entries)); render(); }
+    function tag(cls, text){ return `<span class="tag ${cls}">${text}</span>`; }
+
+    function render(){
+      const q = $("search").value.toLowerCase().trim();
+      const fc = $("filterCategory").value;
+      const fs = $("filterStatus").value;
+      const tbody = document.querySelector("#table tbody");
+      tbody.innerHTML = "";
+      let total = 0, confirmed = 0, guestsSum = 0;
+
+      entries
+      .map((e, i)=> ({...e, idx: i}))
+      .filter(e=>!q || (e.name+e.phone+e.email+e.notes).toLowerCase().includes(q))
+      .filter(e=>!fc || e.category===fc)
+      .filter(e=>!fs || e.status===fs)
+      .forEach((e, i)=>{
+        total++;
+        if(e.status==="Confirmado") confirmed++;
+        guestsSum += (parseInt(e.guests||0)||0);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${i+1}</td>
+          <td>${e.name||""}</td>
+          <td>
+            <div>${e.phone||"-"}</div>
+            <div style="color:#9ca3af; font-size:12px">${e.email||""}</div>
+          </td>
+          <td>${e.category||"-"}</td>
+          <td>${
+            e.status==="Confirmado" ? tag("confirmado","Confirmado") :
+            e.status==="Recusado" ? tag("recusado","Recusado") :
+            tag("pendente","Pendente")
+          }</td>
+          <td style="text-align:center">${e.guests||0}</td>
+          <td>${e.notes||""}</td>
+          <td>
+            <button class="secondary" data-action="edit" data-idx="${e.idx}">Editar</button>
+            <button class="warn" data-action="del" data-idx="${e.idx}">Apagar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      $("totalCount").textContent = total;
+      $("confirmedCount").textContent = confirmed;
+      $("guestsSum").textContent = guestsSum;
+
+      // attach row actions
+      tbody.querySelectorAll("button[data-action]").forEach(btn=>{
+        btn.onclick = (ev)=>{
+          const idx = parseInt(ev.target.getAttribute("data-idx"));
+          if(ev.target.getAttribute("data-action")==="del"){
+            if(confirm("Apagar este registo?")){ entries.splice(idx,1); save(); }
+          }else{
+            // edit -> prefill form
+            const e = entries[idx];
+            $("name").value = e.name||"";
+            $("phone").value = e.phone||"";
+            $("email").value = e.email||"";
+            $("guests").value = e.guests||0;
+            $("category").value = e.category||"Convidado";
+            $("status").value = e.status||"Pendente";
+            $("notes").value = e.notes||"";
+            editIndex = idx;
+            $("addBtn").textContent = "Guardar alterações";
+            window.scrollTo({top:0, behavior:"smooth"});
+          }
+        }
+      });
+    }
+
+    function readForm(){
+      return {
+        name: $("name").value.trim(),
+        phone: $("phone").value.trim(),
+        email: $("email").value.trim(),
+        guests: parseInt($("guests").value||"0")||0,
+        category: $("category").value,
+        status: $("status").value,
+        notes: $("notes").value.trim(),
+      };
+    }
+
+    function clearForm(){
+      ["name","phone","email","notes"].forEach(id=>$(id).value="");
+      $("guests").value = 0;
+      $("category").value = "Convidado";
+      $("status").value = "Pendente";
+      editIndex = null;
+      $("addBtn").textContent = "Adicionar à lista";
+    }
+
+    $("addBtn").onclick = ()=>{
+      const data = readForm();
+      if(!data.name){ alert("Preencha o nome do convidado."); return; }
+      if(editIndex===null){
+        entries.unshift({...data, ts: Date.now()});
+      }else{
+        entries[editIndex] = {...entries[editIndex], ...data};
+      }
+      save();
+      clearForm();
+    };
+
+    $("clearFormBtn").onclick = clearForm;
+
+    ["search","filterCategory","filterStatus"].forEach(id=> $(id).addEventListener("input", render));
+
+    $("clearAllBtn").onclick = ()=>{
+      if(confirm("Tem certeza que deseja APAGAR TODA A LISTA? Esta ação não pode ser desfeita.")){
+        entries = []; save();
+      }
+    };
+
+    $("exportBtn").onclick = ()=>{
+      const header = ["Nome","Telefone","Email","Acompanhantes","Categoria","Estado","Notas"];
+      const rows = entries.map(e=>[e.name,e.phone,e.email,e.guests,e.category,e.status,(e.notes||"").replace(/\n/g," ") ]);
+      const csv = [header, ...rows].map(r=> r.map(v=> `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "lista-gala.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    $("importInput").addEventListener("change", (e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        const text = reader.result;
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        if(!lines.length) return;
+        const data = lines.slice(1).map(line=>{
+          const cols = parseCSV(line);
+          return {
+            name: cols[0]||"",
+            phone: cols[1]||"",
+            email: cols[2]||"",
+            guests: parseInt(cols[3]||"0")||0,
+            category: cols[4]||"Convidado",
+            status: cols[5]||"Pendente",
+            notes: cols[6]||""
+          };
+        });
+        // merge strategy: append imported to top
+        entries = [...data, ...entries];
+        save();
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    function parseCSV(line){
+      const out = []; let cur = ""; let inQ=false;
+      for(let i=0;i<line.length;i++){
+        const ch = line[i];
+        if(inQ){
+          if(ch === '"' && line[i+1] === '"'){ cur+='"'; i++; }
+          else if(ch === '"'){ inQ = false; }
+          else { cur += ch; }
+        }else{
+          if(ch === '"'){ inQ = true; }
+          else if(ch === ','){ out.push(cur); cur=""; }
+          else { cur += ch; }
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
+    $("printBtn").onclick = ()=>{
+      window.print();
+    };
+
+    // Event name handling
+    const eventNameKey = "galaEventName_v1";
+    $("eventName").value = localStorage.getItem(eventNameKey) || "";
+    $("eventName").addEventListener("input", ()=>{
+      localStorage.setItem(eventNameKey, $("eventName").value.trim());
+      const name = $("eventName").value.trim();
+      $("title").textContent = name ? `Lista de Convidados — ${name}` : "Lista de Convidados — Gala";
+      document.title = name ? `Lista — ${name}` : "Lista de Convidados — Gala";
+    });
+    // initial title
+    (function(){
+      const name = $("eventName").value.trim();
+      $("title").textContent = name ? `Lista de Convidados — ${name}` : "Lista de Convidados — Gala";
+      document.title = name ? `Lista — ${name}` : "Lista de Convidados — Gala";
+    })();
+
+    // initial render
+    render();
+  </script>
+</body>
+</html>
